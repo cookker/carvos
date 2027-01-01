@@ -5,7 +5,7 @@ description: Drive the carvos habit-tracker web app (Vite + React PWA) in headle
 
 # Verify carvos
 
-The user surface is the web app at `/`, a single page for now. A PWA build and Supabase sync exist only as config. Every command below runs from the repo root.
+The user surface is the web app at `/`, a single page for now. Data lives in the browser's IndexedDB (database `carvos`, stores `habits` and `logs`). There is no backend. Every command below runs from the repo root.
 
 `C=.claude/skills/verify-carvos/scripts/control.mjs` (shorthand for this file)
 
@@ -20,12 +20,13 @@ npm test && npm run lint && npm run build
 ## Launch
 
 ```
-node $C launch --no-supabase   # or plain `launch` to use .env.local if it exists
+node $C launch
 ```
 
 - This starts the Vite dev server at `http://127.0.0.1:5199` (`--strictPort`) in its own process group. It writes `.verify/run/vite.pid` and `.verify/run/vite.log`.
+- It uses `scripts/vite.verify.config.mjs`, the app's config with its cache in `.verify/vite-cache`. Without the separate cache, Vite refuses to start while the user's `npm run dev` is running.
 - Ready means the command printed `ready http://127.0.0.1:5199 ...`. That line is printed only after the page HTML is served and `src/main.tsx` compiles.
-- `--no-supabase` sets `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to empty values in the process env. These override `.env.local`, so the app always shows its "no Supabase" state. This is the only reproducible state today, because no local Supabase stack exists.
+- Each `shot` uses a fresh browser context, so IndexedDB starts empty and the user's own data is never touched.
 - Launch refuses when port 5199 is held by a process the harness did not start. Set `CARVOS_VERIFY_PORT=<port>` for a second instance. Never drive the user's own `npm run dev` on 5173.
 
 ## Doctor
@@ -34,7 +35,7 @@ node $C launch --no-supabase   # or plain `launch` to use .env.local if it exist
 node $C doctor
 ```
 
-This is read-only. It prints JSON, then `HEALTHY` (exit 0) or `UNHEALTHY` (exit 1). Healthy means the pid is alive, the pid owns the port's process group, and the URL serves the app shell. `gitHead` shows which commit is running, and `envLocal` shows whether real Supabase config exists. Run it first whenever anything looks off.
+This is read-only. It prints JSON, then `HEALTHY` (exit 0) or `UNHEALTHY` (exit 1). Healthy means the pid is alive, the pid owns the port's process group, and the URL serves the app shell. `gitHead` shows which commit is running. Run it first whenever anything looks off.
 
 ## Drive
 
@@ -60,7 +61,7 @@ Each `shot` writes `.verify/artifacts/<timestamp>-<name>/` with these files:
 Proof standards:
 - Drive the real page. Never use a test-only route.
 - A behavior that depends on time needs two shots, one on each side of the boundary.
-- A data change needs a second read-only view of the stored value. Today that is impossible, because Supabase is not wired up. Say so in the report and do not claim the change was verified.
+- A data change needs a second read-only view of the stored value: reload the page in the same browser context and check the value is still shown. No screen reads or writes habits yet, so until one does, storage is covered only by `src/data/localStore.test.ts`. Say so in the report.
 
 ## Cleanup
 

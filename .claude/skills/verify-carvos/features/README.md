@@ -4,7 +4,7 @@ This directory is the maintained source for verifying carvos's user-facing behav
 
 ## Baseline preconditions
 
-- Start the app with `node $C launch --no-supabase`, where `$C` is `.claude/skills/verify-carvos/scripts/control.mjs`.
+- Start the app with `node $C launch`, where `$C` is `.claude/skills/verify-carvos/scripts/control.mjs`.
 - `node $C doctor` prints `HEALTHY`, and its `gitHead` matches the commit under test.
 - Never drive an instance this run did not start.
 
@@ -27,6 +27,5 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 ## Features
 
 - [Today header](./today-header.md) covers the app title and today's date, which changes at 02:00 rather than midnight.
-- [Supabase setup notice](./supabase-setup-notice.md) covers the banner shown when sync is not configured.
 
 Not mapped yet: the today checklist, habit editing, history, and stats. They have no UI yet (`src/features/*` are empty). Add a file for each one when it ships.
