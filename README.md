@@ -8,11 +8,12 @@
 
 ```bash
 npm install
-cp .env.example .env.local   # Supabase URL과 anon key 입력
 npm run dev
 ```
 
-Supabase 대시보드의 SQL Editor에서 `supabase/migrations/0001_init.sql`을 실행해 테이블을 만든다.
+가입이나 서버 설정은 필요 없다. 데이터는 지금 쓰는 브라우저의 IndexedDB에 저장된다. 브라우저 데이터를 지우면 기록도 지워지고, 다른 기기나 브라우저와는 동기화되지 않는다.
+
+`supabase/`, `src/lib/supabase.ts`, `.env.example`은 나중에 동기화를 붙일 때를 위해 남겨 둔 것이고 지금은 쓰지 않는다.
 
 ## 명령
 
@@ -28,7 +29,7 @@ Supabase 대시보드의 SQL Editor에서 `supabase/migrations/0001_init.sql`을
 ```
 src/
 ├── domain/      # 순수 로직: 하루 경계, 일정, 성공 판정, streak (+ 테스트)
-├── data/        # Supabase 읽기·쓰기 (habits, logs)
+├── data/        # 저장소 인터페이스(Store)와 IndexedDB 구현
 ├── lib/         # Supabase 클라이언트 등
 ├── hooks/       # useHabits, useTodayLogs 같은 React 훅
 ├── components/  # 공용 UI
