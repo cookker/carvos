@@ -24,6 +24,9 @@ export type Habit = {
   archivedAt: string | null
 }
 
+/** 사용자가 정하는 값. 나머지는 저장할 때 채운다 */
+export type HabitInput = Pick<Habit, 'name' | 'kind' | 'measure' | 'target' | 'unit' | 'schedule'>
+
 export type HabitLog = {
   habitId: string
   date: DayKey

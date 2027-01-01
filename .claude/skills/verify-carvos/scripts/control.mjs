@@ -19,7 +19,7 @@ const opts = parseOpts(rest)
 
 const commands = { launch, doctor, shot, stop }
 if (!commands[cmd]) {
-  console.error('commands: launch [--no-supabase] | doctor | shot --name <id> [--path /] [--time <ISO>] [--tz Asia/Seoul] | stop')
+  console.error('commands: launch | doctor | shot --name <id> [--path /] [--time <ISO>] [--tz Asia/Seoul] | stop')
   process.exit(2)
 }
 await commands[cmd]()
@@ -80,13 +80,9 @@ async function launch() {
     process.exit(1)
   }
   mkdirSync(RUN_DIR, { recursive: true })
-  const env = { ...process.env }
-  // A process env var wins over .env.local in Vite, so empty values force the "no Supabase" state.
-  if (opts['no-supabase']) Object.assign(env, { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' })
   const log = openSync(LOG_FILE, 'w')
-  const child = spawn(join(ROOT, 'node_modules/.bin/vite'), ['--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+  const child = spawn(join(ROOT, 'node_modules/.bin/vite'), ['--config', join(ROOT, '.claude/skills/verify-carvos/scripts/vite.verify.config.mjs'), '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
     cwd: ROOT,
-    env,
     detached: true,
     stdio: ['ignore', log, log],
   })
@@ -95,18 +91,18 @@ async function launch() {
 
   // Ready = the page HTML is served and the app module compiles, not just an open port.
   const deadline = Date.now() + 30_000
-  while (Date.now() < deadline) {
+  while (Date.now() < deadline && alive(child.pid) && child.exitCode === null) {
     try {
       const html = await (await fetch(URL)).text()
       const mod = await fetch(`${URL}/src/main.tsx`)
       if (html.includes('id="root"') && mod.ok) {
-        console.log(`ready ${URL} (pid ${child.pid}, supabase ${opts['no-supabase'] ? 'forced off' : 'from env files'})`)
+        console.log(`ready ${URL} (pid ${child.pid})`)
         return
       }
     } catch {}
     await new Promise((r) => setTimeout(r, 300))
   }
-  console.error(`not ready after 30s. Log: ${LOG_FILE}`)
+  console.error(`not ready. Log: ${LOG_FILE}\n${readFileSync(LOG_FILE, 'utf8')}`)
   process.exit(1)
 }
 
@@ -118,7 +114,6 @@ async function doctor() {
     processAlive: pid ? alive(pid) : false,
     portOwner: owner ?? 'nobody',
     portOwnedByUs: Boolean(pid && owner && pgidOf(owner) === pid),
-    envLocal: existsSync(join(ROOT, '.env.local')) ? 'present' : 'missing',
     gitHead: execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(),
   }
   try {

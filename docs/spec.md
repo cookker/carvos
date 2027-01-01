@@ -1,7 +1,7 @@
 # carvos — 습관 트래커 기능 명세 (v1)
 
 매일 해야 할 일과 하지 않아야 할 일을 기록하고, 지켰는지 확인하며 동기부여를 받는 개인용 앱.
-웹·모바일·데스크톱에서 쓰는 PWA 하나로 만들고, 기록은 기기 간 동기화한다.
+웹·모바일·데스크톱에서 쓰는 PWA 하나로 만들고, 기록은 우선 기기 안에 저장한다 (기기 간 동기화는 v1 이후).
 
 ## 1. 습관
 
@@ -47,6 +47,8 @@
 
 ## 6. 데이터 구조
 
+로컬 저장소는 `src/domain/types.ts`의 `Habit`, `HabitLog` 모양 그대로 저장하며 `user_id`가 없다. 아래는 나중에 쓸 Supabase 테이블 기준이다.
+
 ```
 habits
 - id, user_id, name
@@ -75,11 +77,11 @@ logs  -- (habit_id, date) 유일
 | 앱               | React + TypeScript + Vite                                |
 | 설치형 앱        | vite-plugin-pwa                                          |
 | 스타일           | Tailwind CSS                                             |
-| DB·동기화·로그인 | Supabase (PostgreSQL, 이메일 로그인, Row Level Security) |
+| 저장             | IndexedDB (`idb`), 서버·로그인 없음                      |
 | 날짜 계산        | date-fns                                                 |
 | 테스트           | Vitest                                                   |
 | 배포             | Vercel                                                   |
 
 ## 8. 범위 밖 (v1 이후 후보)
 
-알림·리마인더, 오프라인 기록 후 동기화, 습관 메모, 데이터 내보내기, 다크 모드.
+Supabase 로그인·기기 간 동기화, 알림·리마인더, 습관 메모, 데이터 내보내기, 다크 모드.
